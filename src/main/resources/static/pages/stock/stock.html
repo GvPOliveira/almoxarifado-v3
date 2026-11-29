@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulta do saldo de estoque dos produtos por filial">
+    <title>Saldo por filial | Almoxarifado V3</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/layout.js" defer></script>
+    <link rel="stylesheet" href="stock.css">
+    <script src="stock-ui.js" defer></script>
+    <script src="stock.js" defer></script>
+</head>
+
+<body class="app">
+<aside class="sidebar" data-app-sidebar></aside>
+
+<div class="app-main">
+<header class="topbar" data-app-topbar></header>
+
+<main class="container main-content">
+
+    <section class="page-heading">
+        <p class="eyebrow">Estoque</p>
+        <h1>Saldo por filial</h1>
+        <p class="page-description">
+            Consulte a quantidade e a localização de cada produto vinculado à filial.
+            O saldo aumenta quando uma nota fiscal é processada.
+        </p>
+    </section>
+
+    <section class="card" aria-labelledby="stock-title">
+        <div class="card-heading">
+            <div>
+                <h2 id="stock-title">Consulta de saldo</h2>
+                <p>Escolha a filial e, se quiser, filtre pelo código ou nome do produto.</p>
+            </div>
+        </div>
+
+        <div class="form-grid stock-filters">
+            <div class="form-group">
+                <label for="branch-select">Filial</label>
+                <select id="branch-select">
+                    <option value="">Selecione a filial</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="product-search">Buscar produto</label>
+                <input type="search" id="product-search" placeholder="Código ou nome" autocomplete="off" disabled>
+            </div>
+        </div>
+
+        <div id="stock-message" class="message" role="status" aria-live="polite" hidden></div>
+
+        <div id="stock-summary" class="stock-summary" hidden>
+            <div class="stock-metric">
+                <span>Produtos vinculados</span>
+                <strong data-metric="total">0</strong>
+            </div>
+            <div class="stock-metric">
+                <span>Com saldo</span>
+                <strong data-metric="with-stock">0</strong>
+            </div>
+            <div class="stock-metric">
+                <span>Sem saldo</span>
+                <strong data-metric="without-stock">0</strong>
+            </div>
+        </div>
+
+        <div id="stock-empty" class="empty-state">
+            <strong>Nenhuma filial selecionada</strong>
+            Escolha uma filial para ver o saldo dos produtos.
+        </div>
+
+        <div id="stock-table" class="table-wrap" hidden>
+            <table class="table">
+                <caption class="visually-hidden">Saldo dos produtos na filial</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Código</th>
+                    <th scope="col">Produto</th>
+                    <th scope="col">Localização</th>
+                    <th scope="col" class="number">Saldo</th>
+                </tr>
+                </thead>
+                <tbody id="stock-rows"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p>Almoxarifado V3 · Sistema de controle de estoque</p>
+    </div>
+</footer>
+</div>
+</body>
+</html>

@@ -26,21 +26,23 @@
         {
             title: "Estoque",
             items: [
-                {label: "Produtos da filial", href: "/pages/branch-products/branch-products.html"},
+                {label: "Saldo por filial", href: "/pages/stock/stock.html"},
+                {label: "Vincular produto", href: "/pages/branch-products/branch-products.html"},
                 {label: "Movimentações"}
             ]
         },
         {
             title: "Entradas",
             items: [
-                {label: "Notas fiscais", href: "/pages/invoices/invoices.html"},
+                {label: "Lançar nota", href: "/pages/invoices/invoices.html"},
                 {label: "Processar notas", href: "/pages/invoice-processing/invoice-processing.html"}
             ]
         },
         {
             title: "Saídas",
             items: [
-                {label: "Requisições"}
+                {label: "Nova requisição"},
+                {label: "Atender requisição"}
             ]
         }
     ];
