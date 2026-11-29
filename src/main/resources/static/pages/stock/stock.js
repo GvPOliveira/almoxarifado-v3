@@ -1,13 +1,45 @@
-// Seu JS da tela "Saldo por filial": aqui ficam as chamadas à API.
-// As funções de tela estão no stock-ui.js (objeto StockUI); leia o comentário do topo de lá.
-//
-// Roteiro:
-// 1. Ao abrir a página: buscar as filiais (GET /branches) e entregar para StockUI.setBranches.
-//    Os produtos (GET /products), usados só para mostrar o nome, também podem ser buscados uma vez aqui.
-// 2. No "change" do <select id="branch-select">:
-//    - valor vazio → StockUI.reset()
-//    - com filial → StockUI.clearMessage(), StockUI.setLoading(true),
-//      buscar GET /branches/{code}/products (lembre do encodeURIComponent no código)
-//      e entregar o resultado para StockUI.renderStock(produtosDaFilial, produtos).
-// 3. Erro: a API responde { "message": "..." }. Mostre com StockUI.showMessage("error", ...)
-//    e volte a tela com StockUI.reset().
+const branchSelect = document.getElementById("branch-select");
+let products = [];
+
+branchSelect.addEventListener("change", loadBranchProducts);
+
+async function loadBranches() {
+    const getBranches = await fetch("/branches");
+    if (!getBranches.ok) {
+        StockUI.showMessage("error", "Não foi possivel carregar as filiais.")
+    } else {
+        const branches = await getBranches.json();
+        StockUI.setBranches(branches);
+    }
+}
+
+async function loadProducts() {
+    const getProducts = await fetch("/products");
+    if (!getProducts.ok) {
+        StockUI.showMessage("error", "Não foi possivel carregar os produtos.")
+    } else {
+        products = await getProducts.json();
+    }
+}
+
+async function loadBranchProducts() {
+    const codeBranch = branchSelect.value;
+    if (codeBranch === "") {
+        StockUI.reset();
+        return;
+    }
+    StockUI.clearMessage();
+    StockUI.setLoading(true);
+    const response = await fetch(`/branches/${encodeURIComponent(codeBranch)}/products`)
+    if (response.ok) {
+        const branchProducts = await response.json();
+        StockUI.renderStock(branchProducts, products);
+    } else {
+        const error = await response.json();
+        StockUI.showMessage("error", error.message);
+        StockUI.reset();
+    }
+}
+
+loadBranches();
+loadProducts();
