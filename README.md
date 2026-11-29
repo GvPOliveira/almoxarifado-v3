@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/GvPOliveira/almoxarifado-v3/actions/workflows/ci.yml/badge.svg)](https://github.com/GvPOliveira/almoxarifado-v3/actions/workflows/ci.yml)
 
-API REST para controle de estoque de almoxarifado, desenvolvida com **Java 21** e **Spring Boot**.
+Controle de estoque para um almoxarifado com várias filiais: a nota fiscal é lançada, conferida e processada, o saldo de cada filial só muda por movimentação, e todo o caminho fica registrado no histórico. Backend em **Java 21 + Spring Boot** (API REST), com telas em HTML, CSS e JavaScript puro.
 
 O projeto nasceu da minha rotina de trabalho em um almoxarifado: entradas por nota fiscal, saídas por requisição, estoque por filial e histórico de movimentações. Esta é a terceira versão do sistema:
 
@@ -13,22 +13,89 @@ O projeto nasceu da minha rotina de trabalho em um almoxarifado: entradas por no
 
 O objetivo da v3 é reconstruir o mesmo domínio com o ecossistema Spring e comparar o que antes eu fazia manualmente com JDBC com o que o JPA/Hibernate passa a fazer.
 
+## Como o estoque se movimenta
+
+```mermaid
+flowchart LR
+    subgraph cad["Cadastros"]
+        P[Produto]
+        F[Filial]
+        S[Fornecedor]
+        V["Vínculo produto ↔ filial<br/>saldo começa em 0"]
+    end
+
+    P --> V
+    F --> V
+    S --> N["Lançar nota fiscal<br/>fica pendente"]
+    V --> N
+    N --> PR{"Processar nota<br/>numa transação só"}
+    PR -- "item de estoque" --> E["Saldo da filial + qtd<br/>movimentação ENTRY"]
+    PR -- "item de aplicação direta" --> D["Movimentação DIRECT<br/>saldo não muda"]
+    E --> SALDO[("Saldo por filial")]
+    SALDO -.-> RQ["Requisição de material"]
+    RQ -.-> AT["Atender requisição<br/>saldo − qtd, movimentação OUTPUT"]
+```
+
+As setas tracejadas são a próxima etapa (requisições), ainda em desenvolvimento.
+
+## Regras de negócio
+
+**Estoque por filial**
+- O mesmo produto pode existir em várias filiais, cada uma com saldo e localização próprios.
+- Para ter estoque numa filial, o produto precisa ser vinculado a ela. O vínculo nasce com saldo `0`.
+- O saldo nunca é editado direto: ele só muda por movimentação, e toda movimentação fica no histórico.
+
+**Nota fiscal de entrada**
+- O número da nota é único por fornecedor.
+- Cada item tem um destino: `STOCK` (entra no estoque da filial) ou `DIRECT` (aplicação direta: vai direto para o setor, sem passar pelo estoque). Item `STOCK` exige que o produto esteja vinculado à filial da nota.
+- O total da nota não é informado: a própria entidade calcula, somando quantidade × preço de cada item.
+- A nota nasce **pendente**. Cadastrar e dar entrada são etapas separadas, feitas em telas diferentes.
+
+**Processamento da nota**
+- Tudo ou nada: o processamento acontece numa transação só. Se um item falhar, nenhum saldo muda.
+- Item `STOCK` aumenta o saldo e gera uma movimentação `ENTRY`. Item `DIRECT` gera uma movimentação `DIRECT`, sem mexer no saldo.
+- Uma nota não pode ser processada duas vezes (`409 Conflict`).
+
+**Dados normalizados**
+- Códigos de produto e filial são salvos em maiúsculas e sem espaços nas pontas: `" cab-001 "` e `"CAB-001"` são o mesmo produto.
+- O CNPJ é guardado só com letras e números (já aceita o CNPJ alfanumérico). Nas rotas ele pode ir com ou sem pontos e traço; só a `/` do CNPJ formatado não pode, porque quebraria a URL.
+
+As regras ficam nas próprias entidades: `Invoice.markAsProcessed()` impede processar a nota de novo, `Invoice.addItem()` calcula o total e `BranchProduct.increaseQuantity()` recusa quantidade zero ou negativa. Elas são testadas com JUnit puro, sem subir o Spring.
+
+**Próximas regras (em desenvolvimento)**
+- Requisição com atendimento parcial: a quantidade atendida não pode passar da solicitada nem do saldo da filial.
+- Estorno sem apagar o histórico: o estorno gera uma nova movimentação `REVERSAL`.
+
+## Telas
+
+O menu segue o processo do almoxarifado, e não as tabelas do banco:
+
+| Módulo | Telas |
+| --- | --- |
+| Cadastros | Produtos, Fornecedores, Filiais |
+| Estoque | Saldo por filial, Vincular produto, Movimentações *(em breve)* |
+| Entradas | Lançar nota, **Processar notas** |
+| Saídas | Nova requisição *(em breve)*, Atender requisição *(em breve)* |
+
+**Processar notas** mostra a fila de notas pendentes, da mais antiga para a mais nova, com filtro por filial. Ao escolher uma nota, a tela mostra os itens com o saldo atual e o saldo depois da entrada, e pede confirmação antes de processar. Se outra pessoa processar a mesma nota antes, a API responde `409` e a tela recarrega a fila.
+
+<!-- Prints: salvar em docs/img/ (ex.: docs/img/processar-notas.png) e referenciar aqui. -->
+
 ## Status do projeto
 
 🚧 Em desenvolvimento.
 
 | Módulo | Status |
 | --- | --- |
-| Produtos (cadastro, busca, listagem) | ✅ Pronto, com API e testes |
-| Filiais (cadastro, busca, listagem) | ✅ Pronto, com API e testes |
-| Produtos da filial (vínculo produto ↔ filial) | ✅ Pronto, com API e testes |
-| Fornecedores (cadastro, busca por CNPJ) | ✅ Pronto, com API e testes |
-| Notas fiscais (cadastro com itens e total calculado) | ✅ Pronto, com API e testes |
-| Entidades e repositórios do domínio completo (estoque por filial, notas fiscais, fornecedores, requisições, movimentações) | ✅ Mapeados com JPA e testados |
-| Processamento da nota fiscal (entrada no estoque e registro das movimentações) | ✅ Pronto, com API, testes e tela |
-| Fila de notas pendentes (filtro por filial) | ✅ Pronto, com API, testes e tela |
-| Atendimento e estorno de requisições | 🔜 Planejado |
-| Histórico de movimentações via API | 🔜 Planejado |
+| Cadastros: produtos, filiais e fornecedores | ✅ API, testes e telas |
+| Vínculo produto ↔ filial | ✅ API, testes e tela |
+| Lançamento de nota fiscal (itens e total calculado) | ✅ API, testes e tela |
+| Processamento da nota (entrada no estoque e movimentações) | ✅ API, testes e tela |
+| Fila de notas pendentes (filtro por filial) | ✅ API, testes e tela |
+| Saldo por filial | ✅ API · 🚧 tela em andamento |
+| Requisições: cadastro, atendimento parcial e baixa no estoque | 🔜 Próxima etapa |
+| Histórico de movimentações (kardex) | 🔜 Planejado |
+| Estorno de nota e de requisição | 🔜 Planejado |
 
 ## Tecnologias
 
@@ -242,31 +309,24 @@ GET /invoices/pending?branchCode=sp01
 // 200 OK: lista de notas no mesmo formato acima, com "processed": false (lista vazia se não houver pendentes)
 ```
 
-## Domínio
+## Modelo de domínio
 
 - **Product**: produto, com código único.
 - **Branch**: filial, com código e nome únicos.
-- **BranchProduct**: um produto dentro de uma filial, com quantidade em estoque e localização (único por filial + produto).
+- **BranchProduct**: um produto dentro de uma filial, com saldo e localização (único por filial + produto).
 - **Supplier**: fornecedor, identificado pelo CNPJ.
-- **Invoice / ProductInvoice**: nota fiscal de entrada e seus itens. O número da nota é único por fornecedor.
+- **Invoice / ProductInvoice**: nota fiscal de entrada e seus itens (destino `STOCK` ou `DIRECT`).
 - **Request / ProductRequest**: requisição de saída e seus itens, com quantidade solicitada e atendida.
-- **Movement**: histórico de movimentações (`ENTRY`, `DIRECT`, `OUTPUT`, `REVERSAL`).
+- **Movement**: histórico de movimentações (`ENTRY`, `DIRECT`, `OUTPUT`, `REVERSAL`), sempre ligado à nota ou à requisição de origem.
 
-Itens de nota fiscal podem ter destino `STOCK` (movimenta o estoque) ou `DIRECT` (apenas registrado, sem entrada no estoque).
-
-Principais regras de negócio:
-
-- Um produto pode existir em várias filiais, com quantidade e localização próprias em cada uma.
-- A quantidade atendida de uma requisição não pode ser maior que a solicitada.
-- Toda movimentação de estoque gera um registro de histórico.
-- Um estorno não apaga a movimentação original: registra uma nova movimentação do tipo `REVERSAL`.
+As regras estão descritas em [Regras de negócio](#regras-de-negócio).
 
 ## Testes
 
 Os testes rodam com o perfil `test`, que usa um **banco H2 em memória**. Não é preciso ter MySQL instalado para executá-los, e eles não alteram o banco de desenvolvimento.
 
 - **Testes de API (MockMvc)**: produtos, filiais, vínculo de produto à filial, fornecedores, notas fiscais (cadastro, processamento com conferência do saldo e fila de pendentes), cobrindo os status 201, 200, 400, 404 e 409, além de casos de borda como códigos que diferem só por maiúsculas ou espaços, CNPJ formatado e validação de itens dentro da lista.
-- **Testes unitários de entidade (JUnit puro, sem Spring)**: o cálculo do total da nota fiscal ao adicionar itens.
+- **Testes unitários de entidade (JUnit puro, sem Spring)**: as regras que ficam nas entidades, como o cálculo do total da nota, o bloqueio do segundo processamento e a recusa de quantidade inválida na entrada.
 - **Testes de repositório**: consultas do Spring Data JPA para filiais, estoque por filial, fornecedores, notas fiscais, requisições e movimentações, incluindo os cenários de "não encontrado".
 
 ```bash
