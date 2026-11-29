@@ -4,6 +4,7 @@ const supplierSelect = document.getElementById("supplierCnpj");
 const branchSelect = document.getElementById("branchCode");
 const itemRows = document.getElementById("item-rows");
 const formCreateInvoice = document.getElementById("invoice-form");
+const formatter = new Intl.NumberFormat("pt-BR", {style: "currency",currency: "BRL"});
 
 itemRows.addEventListener("item-row-added", function (evt) {
     fillProductSelect(evt.detail.row);
@@ -123,7 +124,7 @@ formCreateInvoice.addEventListener("submit", async function (evt) {
             const responseInvoice = await response.json();
             createMessage.hidden = false;
             createMessage.className = "message message-success"
-            createMessage.textContent = "Nota " + responseInvoice.number + " cadastrada. Total: R$" + responseInvoice.totalValue.toFixed(2);
+            createMessage.textContent = "Nota " + responseInvoice.number + " cadastrada. Total:"+ formatter.format(responseInvoice.totalValue);
             formCreateInvoice.reset();
         }
         if (response.status === 400) {
