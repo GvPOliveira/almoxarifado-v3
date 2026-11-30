@@ -12,7 +12,7 @@ public class InvoiceTest {
 
     @Test
     void shouldCreateInvoiceWhenDataIsValid() {
-        Supplier supplier = new Supplier("Morelate", "02703098000114");
+        Supplier supplier = new Supplier("Fornecedor Exemplo", "02703098000114");
         Branch branch = new Branch("001", "Branch South");
         Invoice invoice = new Invoice("001", supplier, branch);
         Product product = new Product("00333", "Parafuso 3x4");
@@ -25,7 +25,7 @@ public class InvoiceTest {
 
     @Test
     void shouldMarkInvoiceAsProcessed() {
-        Supplier supplier = new Supplier("Morelate", "02703098000114");
+        Supplier supplier = new Supplier("Fornecedor Exemplo", "02703098000114");
         Branch branch = new Branch("001", "Branch South");
         Invoice invoice = new Invoice("001", supplier, branch);
         invoice.markAsProcessed();
@@ -35,7 +35,7 @@ public class InvoiceTest {
 
     @Test
     void shouldThrowAlreadyProcessedWhenInvoiceIsProcessedTwice() {
-        Supplier supplier = new Supplier("Morelate", "02703098000114");
+        Supplier supplier = new Supplier("Fornecedor Exemplo", "02703098000114");
         Branch branch = new Branch("001", "Branch South");
         Invoice invoice = new Invoice("001", supplier, branch);
         invoice.markAsProcessed();

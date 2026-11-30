@@ -29,7 +29,7 @@ public class InvoiceControllerTest {
     void createSupplierAndBranchAndProducts() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": " Casas Bahia ",
+                        "name": " Distribuidora Exemplo ",
                         "cnpj": "03.038.044/00ed-01"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))

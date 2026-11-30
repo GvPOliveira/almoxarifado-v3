@@ -27,12 +27,12 @@ public class SupplierControllerTest {
     void shouldCreateSupplierWhenDataIsValid() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": " Casas Bahia ",
+                        "name": " Distribuidora Exemplo ",
                         "cnpj": "03.038.044/00ed-01"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Casas Bahia"))
+                .andExpect(jsonPath("$.name").value("Distribuidora Exemplo"))
                 .andExpect(jsonPath("$.cnpj").value("0303804400ED01"));
     }
 
@@ -40,19 +40,19 @@ public class SupplierControllerTest {
     void shouldCreateSupplierWhenNameAlreadyExistsButCnpjIsDifferent() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": "Casas Bahia",
+                        "name": "Distribuidora Exemplo",
                         "cnpj": "03.038.044/00ed-01"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isCreated());
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": "Casas Bahia",
+                        "name": "Distribuidora Exemplo",
                         "cnpj": "03.038.044/00ed-02"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Casas Bahia"))
+                .andExpect(jsonPath("$.name").value("Distribuidora Exemplo"))
                 .andExpect(jsonPath("$.cnpj").value("0303804400ED02"));
     }
 
@@ -72,7 +72,7 @@ public class SupplierControllerTest {
     void shouldReturnBadRequestWhenCnpjIsNull() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": "Casas Bahia",
+                        "name": "Distribuidora Exemplo",
                         "cnpj": null
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
@@ -84,7 +84,7 @@ public class SupplierControllerTest {
     void shouldReturnBadRequestWhenCnpjIsInvalid() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": "Casas Bahia",
+                        "name": "Distribuidora Exemplo",
                         "cnpj": "..."
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
@@ -96,13 +96,13 @@ public class SupplierControllerTest {
     void shouldReturnConflictWhenSupplierAlreadyExists() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                 {
-                "name": "Casas Bahia",
+                "name": "Distribuidora Exemplo",
                 "cnpj": "03.038.044/00ed-01"
                 }
                 """).contentType(MediaType.APPLICATION_JSON));
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": "Casas Bahia",
+                        "name": "Distribuidora Exemplo",
                         "cnpj": "0303804400ED01"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
@@ -114,7 +114,7 @@ public class SupplierControllerTest {
     void shouldReturnBadRequestWhenCnpjHasFewerThan14Characters() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": "Casas Bahia",
+                        "name": "Distribuidora Exemplo",
                         "cnpj": "1320938401112"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
@@ -126,7 +126,7 @@ public class SupplierControllerTest {
     void shouldReturnBadRequestWhenCnpjHasMoreThan14Characters() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": "Casas Bahia",
+                        "name": "Distribuidora Exemplo",
                         "cnpj": "132093840111211"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
@@ -138,7 +138,7 @@ public class SupplierControllerTest {
     void shouldReturnSupplierWhenCnpjExists() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": " Casas Bahia ",
+                        "name": " Distribuidora Exemplo ",
                         "cnpj": "03.038.044/00ED-01"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
@@ -146,7 +146,7 @@ public class SupplierControllerTest {
 
         mockMvc.perform(get("/suppliers/0303804400ed01"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Casas Bahia"))
+                .andExpect(jsonPath("$.name").value("Distribuidora Exemplo"))
                 .andExpect(jsonPath("$.cnpj").value("0303804400ED01"));
     }
 
@@ -161,7 +161,7 @@ public class SupplierControllerTest {
     void shouldReturnAllSuppliersWhenSuppliersExist() throws Exception {
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": " Casas Bahia ",
+                        "name": " Distribuidora Exemplo ",
                         "cnpj": "03.038.044/00ed-01"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
@@ -169,7 +169,7 @@ public class SupplierControllerTest {
 
         mockMvc.perform(post("/suppliers").content("""
                         {
-                        "name": " Casas Bahia ",
+                        "name": " Distribuidora Exemplo ",
                         "cnpj": "03.038.044/00ed-02"
                         }
                         """).contentType(MediaType.APPLICATION_JSON))
