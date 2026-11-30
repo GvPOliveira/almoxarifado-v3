@@ -79,6 +79,8 @@ O menu segue o processo do almoxarifado, e não as tabelas do banco:
 
 **Processar notas** mostra a fila de notas pendentes, da mais antiga para a mais nova, com filtro por filial. Ao escolher uma nota, a tela mostra os itens com o saldo atual e o saldo depois da entrada, e pede confirmação antes de processar. Se outra pessoa processar a mesma nota antes, a API responde `409` e a tela recarrega a fila.
 
+**Saldo por filial** lista os produtos vinculados à filial com localização e saldo, mostra quantos têm saldo e quantos estão zerados, e filtra por código ou nome. O saldo só muda quando uma nota é processada.
+
 <!-- Prints: salvar em docs/img/ (ex.: docs/img/processar-notas.png) e referenciar aqui. -->
 
 ## Status do projeto
@@ -92,7 +94,7 @@ O menu segue o processo do almoxarifado, e não as tabelas do banco:
 | Lançamento de nota fiscal (itens e total calculado) | ✅ API, testes e tela |
 | Processamento da nota (entrada no estoque e movimentações) | ✅ API, testes e tela |
 | Fila de notas pendentes (filtro por filial) | ✅ API, testes e tela |
-| Saldo por filial | ✅ API · 🚧 tela em andamento |
+| Saldo por filial (com localização e busca por produto) | ✅ API, testes e tela |
 | Requisições: cadastro, atendimento parcial e baixa no estoque | 🔜 Próxima etapa |
 | Histórico de movimentações (kardex) | 🔜 Planejado |
 | Estorno de nota e de requisição | 🔜 Planejado |
