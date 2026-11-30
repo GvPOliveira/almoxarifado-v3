@@ -55,6 +55,7 @@ As setas tracejadas são a próxima etapa (requisições), ainda em desenvolvime
 - Tudo ou nada: o processamento acontece numa transação só. Se um item falhar, nenhum saldo muda.
 - Item `STOCK` aumenta o saldo e gera uma movimentação `ENTRY`. Item `DIRECT` gera uma movimentação `DIRECT`, sem mexer no saldo.
 - Uma nota não pode ser processada duas vezes (`409 Conflict`).
+- Limitação conhecida: duas requisições simultâneas ainda podem processar a mesma nota. Esse caso ainda não foi tratado.
 
 **Dados normalizados**
 - Códigos de produto e filial são salvos em maiúsculas e sem espaços nas pontas: `" cab-001 "` e `"CAB-001"` são o mesmo produto.
@@ -63,6 +64,7 @@ As setas tracejadas são a próxima etapa (requisições), ainda em desenvolvime
 As regras ficam nas próprias entidades: `Invoice.markAsProcessed()` impede processar a nota de novo, `Invoice.addItem()` calcula o total e `BranchProduct.increaseQuantity()` recusa quantidade zero ou negativa. Elas são testadas com JUnit puro, sem subir o Spring.
 
 **Próximas regras (em desenvolvimento)**
+- Divergência na conferência: registrar a diferença encontrada no recebimento sem alterar a nota fiscal, que é um documento fiscal.
 - Requisição com atendimento parcial: a quantidade atendida não pode passar da solicitada nem do saldo da filial.
 - Estorno sem apagar o histórico: o estorno gera uma nova movimentação `REVERSAL`.
 
@@ -95,7 +97,8 @@ O menu segue o processo do almoxarifado, e não as tabelas do banco:
 | Processamento da nota (entrada no estoque e movimentações) | ✅ API, testes e tela |
 | Fila de notas pendentes (filtro por filial) | ✅ API, testes e tela |
 | Saldo por filial (com localização e busca por produto) | ✅ API, testes e tela |
-| Requisições: cadastro, atendimento parcial e baixa no estoque | 🔜 Próxima etapa |
+| Divergência na conferência (sem alterar a nota) | 🔜 Próxima etapa |
+| Requisições: cadastro, atendimento parcial e baixa no estoque | 🔜 Planejado |
 | Histórico de movimentações (kardex) | 🔜 Planejado |
 | Estorno de nota e de requisição | 🔜 Planejado |
 
@@ -292,7 +295,7 @@ Regras do processamento:
 - O CNPJ da rota pode vir com ou sem pontuação, como no cadastro. Fornecedor ou nota inexistente retornam `404`.
 - Cada item `STOCK` aumenta o saldo do produto na filial da nota e gera uma movimentação `ENTRY`. Cada item `DIRECT` gera uma movimentação `DIRECT`, sem mudar o saldo.
 - Tudo acontece numa única transação: se um item falhar, nada é gravado.
-- Uma nota só pode ser processada uma vez. A segunda tentativa retorna `409`.
+- Uma nota só pode ser processada uma vez. A segunda tentativa retorna `409`. Limitação conhecida: duas requisições simultâneas ainda podem processar a mesma nota.
 
 ```http
 POST /suppliers/0303804400ed01/invoices/000123/process
